@@ -14,15 +14,22 @@ jobs:
       - name: Build
         run: |
           npm install
-          mkdir -p www assets
+          test -f icon.png && test -f icon-fg.png && test -f icon-bg.png
+          mkdir -p www
           cp index.html www/
-          cp icon.png assets/icon-only.png
-          cp icon-fg.png assets/icon-foreground.png
-          cp icon-bg.png assets/icon-background.png
-          cp node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2 www/ar.woff2
           cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/pdf.js
           npx cap add android
-          npx capacitor-assets generate --android
+          R=android/app/src/main/res
+          rm -f $R/mipmap-*/ic_launcher*
+          mkdir -p $R/mipmap-xxxhdpi $R/mipmap-anydpi-v26 $R/drawable-nodpi
+          cp icon.png $R/mipmap-xxxhdpi/ic_launcher.png
+          cp icon.png $R/mipmap-xxxhdpi/ic_launcher_round.png
+          cp icon-fg.png $R/drawable-nodpi/idarati_fg.png
+          cp icon-bg.png $R/drawable-nodpi/idarati_bg.png
+          X='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/idarati_bg"/><foreground><inset android:drawable="@drawable/idarati_fg" android:inset="19%"/></foreground></adaptive-icon>'
+          echo "$X" > $R/mipmap-anydpi-v26/ic_launcher.xml
+          echo "$X" > $R/mipmap-anydpi-v26/ic_launcher_round.xml
+          find $R -name splash.png -exec cp icon-bg.png {} \;
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.VIBRATE"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
           npx cap sync android
