@@ -17,11 +17,13 @@ jobs:
           mkdir -p www assets
           cp index.html www/
           cp icon.png assets/icon-only.png
+          cp icon-fg.png assets/icon-foreground.png
+          cp icon-bg.png assets/icon-background.png
           cp node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2 www/ar.woff2
           cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/pdf.js
           npx cap add android
           npx capacitor-assets generate --android
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.VIBRATE"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
           npx cap sync android
           cd android && ./gradlew assembleRelease
