@@ -1,1 +1,1 @@
-{"appId":"com.amuli92.idarati","appName":"إداراتي بلس","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}
+{"appId":"com.amuli92.idarati","appName":"إداراتي بلس","webDir":"www","android":{"adjustMarginsForEdgeToEdge":"force","backgroundColor":"#0f1430"},"plugins":{"CapacitorHttp":{"enabled":true}}}

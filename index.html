@@ -10,7 +10,38 @@ textarea{min-height:90px}#out{min-height:380px;line-height:1.9}
 button{background:#0f4c5c;color:#fff;margin-top:8px}button.s{background:#fff;color:#0f4c5c}
 nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#fff;border-top:1px solid #ccd}nav button{margin:0;border:0;border-radius:0;background:#fff;color:#0f4c5c;font-size:14px}nav button.on{border-top:4px solid #c9a227;font-weight:700}
 .it{background:#fff;border-inline-start:4px solid #c9a227;padding:10px;margin-top:8px;white-space:pre-wrap}.row{display:flex;gap:8px}
+</style><style>
+:root{color-scheme:dark;--g:linear-gradient(120deg,#7c3aed,#2563eb,#06b6d4,#7c3aed)}
+body{background:radial-gradient(circle at 90% 0,#3b1d6e,transparent 45%),radial-gradient(circle at 0 60%,#0b4a6f,transparent 45%),#0f1430;background-attachment:fixed;color:#eef1ff;min-height:100vh;padding-bottom:110px;-webkit-tap-highlight-color:transparent}
+header{background:var(--g);background-size:300% 100%;animation:flow 8s linear infinite;border:0;border-radius:0 0 26px 26px;box-shadow:0 8px 24px #0008;display:flex;align-items:center;gap:12px}
+header::before{content:"";width:34px;height:34px;border-radius:50%;background:conic-gradient(#ffd166,#ff5c8a,#06d6a0,#ffd166);-webkit-mask:radial-gradient(circle,#0000 45%,#000 48%);animation:spin 3s linear infinite}
+#net{margin-inline-start:auto;float:none!important}
+section.on{animation:in .45s ease}
+label{color:#b9c4ff}
+input,select,textarea{background:#ffffff12;border:1px solid #ffffff2b;border-radius:14px;color:#fff;transition:.25s}
+option{background:#1a2048}input:focus,select:focus,textarea:focus{outline:0;border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee44}
+button,button.s{position:relative;overflow:hidden;border:0;border-radius:16px;color:#fff;font-weight:700;transition:transform .15s}
+button{background:var(--g);background-size:300% 100%;animation:flow 6s linear infinite;box-shadow:0 6px 16px #2563eb55}
+button.s{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff33;animation:none}
+button:active{transform:scale(.95)}button:disabled{opacity:.6}
+.rip{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:#fff8;pointer-events:none;animation:rip .6s forwards}
+#rec{background:linear-gradient(120deg,#e11d48,#f97316)}
+.it{background:#ffffff10;border-radius:14px;border-inline-start:4px solid #ffd166;animation:in .4s ease}
+#dir h3{color:#ffd166!important}a{color:#67e8f9}
+nav{bottom:10px;inset-inline:8px;background:#1c2350ee;border:1px solid #ffffff22;border-radius:22px;padding:6px;box-shadow:0 8px 24px #000a;z-index:5}
+nav button{background:none;box-shadow:none;animation:none;color:#aab4e8;font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center}
+nav button::before{font-size:20px;transition:.3s}
+[data-t=a]::before{content:"📝"}[data-t=b]::before{content:"📒"}[data-t=c]::before{content:"🗄️"}[data-t=e]::before{content:"🏛️"}[data-t=f]::before{content:"🌐"}[data-t=d]::before{content:"⚙️"}
+nav button.on{background:var(--g);color:#fff;border:0}nav button.on::before{transform:translateY(-2px) scale(1.25)}
+.cover{position:fixed;inset:0;z-index:20;background:#0f1430ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:20px}
+.cover[hidden]{display:none}.cover i{width:90px;height:90px;border-radius:50%;background:conic-gradient(#0000,#06b6d4,#7c3aed,#ff5c8a);-webkit-mask:radial-gradient(circle,#0000 60%,#000 62%);animation:spin 1s linear infinite}
+#splash{animation:bye .5s 1.4s forwards}
+.paper .it{background:#fff!important;color:#000!important;animation:none!important}
+@keyframes flow{to{background-position:300% 0}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes in{from{opacity:0;transform:translateY(18px)}}@keyframes rip{to{transform:scale(12);opacity:0}}@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){header,button,section.on,.it{animation:none}}
+#kinds{display:flex;flex-wrap:wrap;gap:6px}#kinds button{width:auto;flex:1}.it img,#prev img{max-width:100%;border-radius:10px;margin-top:6px}#prev img{max-width:30%;margin-inline-end:6px}
 </style></head><body>
+<div class="cover" id="splash"><i></i><b>إداراتي بلس</b></div><div class="cover" id="busy" hidden><i></i><b>جارٍ العمل…</b></div>
 <header>إداراتي بلس <small id="net" style="float:left;font-size:14px"></small></header>
 <section id="a" class="on">
 <label>إملاء المدير (تسجيل صوتي)</label><button id="rec">🎙 بدء التسجيل</button><audio id="player" controls style="width:100%" hidden></audio>
@@ -26,12 +57,15 @@ nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#fff;border-t
 <div class="row"><button id="doc">ملف Word</button><button id="pdf">ملف PDF</button></div><button class="s" id="arc">حفظ في الأرشيف</button>
 </section>
 <section id="b">
-<select id="kind"><option>وارد</option><option>صادر</option><option>طباعة</option><option>مهمة</option></select>
-<label>العدد</label><input id="no"><label>التاريخ / موعد الإنجاز</label><input type="date" id="dt">
-<label>الجهة أو الموظف</label><input id="who"><label>الموضوع</label><input id="sub">
+<div id="kinds"><button data-k="وارد">📥 وارد</button><button class="s" data-k="مطالعة">📑 مطالعات</button><button class="s" data-k="صادر">📤 صادر</button><button class="s" data-k="طباعة">🖨 طباعة</button><button class="s" data-k="مهمة">✅ مهام</button></div>
+<label>📷 صوّر الكتاب</label><input type="file" id="ph" accept="image/*" capture="environment"><label>أو من الاستوديو</label><input type="file" id="ph2" accept="image/*" multiple><div id="prev"></div>
+<label>العدد</label><input id="no"><label>تاريخ الكتاب</label><input type="date" id="dt">
+<label id="wl">الجهة الوارد منها</label><input id="who"><label>الموضوع</label><input id="sub">
+<label>الأهمية</label><select id="imp"><option>اعتيادي</option><option>مستعجل</option><option>عاجل جداً</option><option>سري</option><option>سري وشخصي</option><option>على البريد</option></select>
+<label>الإحالة</label><select id="to"></select>
 <label>الحالة</label><select id="st"><option>قيد الإنجاز</option><option>منجز</option></select>
-<button id="add">تسجيل</button><button class="s" id="csv">تصدير السجل إلى Excel</button>
-<label>بحث</label><input id="q"><div id="list"></div></section>
+<button id="add">تسجيل</button><button id="sum">📄 ملخص PDF (خمسة كتب)</button><button class="s" id="csv">تصدير السجل إلى Excel</button>
+<label>بحث في هذه الخانة</label><input id="q"><div id="list"></div></section>
 <section id="c"><label>بحث في الأرشيف</label><input id="q2"><div id="arch"></div></section>
 <section id="d">
 <label>الوزارة / المؤسسة</label><input id="org"><label>الدائرة / القسم</label><input id="dep">
@@ -71,7 +105,8 @@ function fill(){['org','dep','sn','sj','units','pv'].forEach(k=>$(k).value=S[k]|
 $('pv').onchange=()=>{S.pv=$('pv').value;save();fill()};
 $('key').oninput=()=>{S.keys[S.pv]=$('key').value.trim();save()};
 $('model').oninput=()=>{S.models[S.pv]=$('model').value.trim();save()};
-async function addImgs(e){for(const f of e.target.files){const b=await createImageBitmap(f),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);imgs.push(c.toDataURL('image/jpeg',.85).split(',')[1])}e.target.value='';$('cnt').textContent='عدد الصفحات: '+imgs.length}
+async function shrink(f){const b=await createImageBitmap(f),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82).split(',')[1]}
+async function addImgs(e){for(const f of e.target.files)imgs.push(await shrink(f));e.target.value='';$('cnt').textContent='عدد الصفحات: '+imgs.length}
 $('cam').onchange=$('gal').onchange=addImgs;$('clr').onclick=()=>{imgs=[];$('cnt').textContent=''};
 async function post(u,h,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json',...h},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j}
 async function ai(t){const k=S.keys[S.pv],m=S.models[S.pv];if(!k)throw Error('أدخل مفتاح API في الإعدادات');
@@ -103,25 +138,45 @@ $('doc').onclick=()=>{const J={c:'center',r:'left',j:'both',l:'right'};const bod
 give(zip([['[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`]]),'kitab-'+Date.now()+'.docx')};
 $('pdf').onclick=async()=>{if(!window.html2pdf)return alert('PDF غير متاح');const C={c:'center',r:'right',j:'justify',l:'left'},d=document.createElement('div');d.dir='rtl';d.style.cssText='font-size:17px;line-height:2;color:#000;background:#fff';d.innerHTML=lines().map(([a,t])=>`<div style="text-align:${C[a]};min-height:1em;break-inside:avoid">${x(t)}</div>`).join('');give(await html2pdf().set({margin:18,html2canvas:{scale:2},jsPDF:{format:'a4'}}).from(d).outputPdf('blob'),'kitab-'+Date.now()+'.pdf')};
 $('arc').onclick=()=>{if(!$('out').value)return;A.unshift({d:new Date().toLocaleDateString('ar-IQ'),t:$('out').value});save();draw();alert('حُفظ في الأرشيف')};
-function draw(){$('list').innerHTML=R.map((r,i)=>[r,i]).filter(([r])=>Object.values(r).join(' ').includes($('q').value)).map(([r,i])=>`<div class="it">${x(r.k+' | العدد '+r.n+' | '+r.d+'\n'+r.w+'\n'+r.s+'\n'+r.st)}<div class="row"><button class="s" data-done="${i}">منجز</button><button class="s" data-del="${i}">حذف</button></div></div>`).join('')||'<p>لا توجد قيود. سجّل أول كتاب.</p>';
+const TO=['—','السيد المدير','مدير الدائرة','الطباعة','اللجان','مسؤول الشعبة','القانونية','الحسابات','حفظ'];
+const opts=v=>TO.map(t=>`<option${t==v?' selected':''}>${t}</option>`).join('');
+let kind='وارد',pics=[];
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('idarati',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function db(fn,mode='readonly'){const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
+const prev=()=>$('prev').innerHTML=pics.map(p=>`<img src="data:image/jpeg;base64,${p}">`).join('');
+$('ph').onchange=$('ph2').onchange=async e=>{for(const f of e.target.files)pics.push(await shrink(f));e.target.value='';prev()};
+$('to').innerHTML=opts('—');
+$('kinds').onclick=e=>{const k=e.target.closest('[data-k]');if(!k)return;kind=k.dataset.k;for(const b of $('kinds').children)b.classList.toggle('s',b!=k);$('wl').textContent={'وارد':'الجهة الوارد منها','مطالعة':'اللجنة أو مسؤول الشعبة','صادر':'الجهة المرسل إليها','طباعة':'الموظف الطابع','مهمة':'المكلف بالمهمة'}[kind];draw()};
+function draw(){$('list').innerHTML=R.map((r,i)=>[r,i]).filter(([r])=>r.k==kind&&[r.n,r.d,r.w,r.s,r.st,r.imp,r.to].join(' ').includes($('q').value)).map(([r,i])=>`<div class="it">${x(`${r.imp||'اعتيادي'} | العدد ${r.n} | ${r.d}\n${r.w}\n${r.s}\n${r.st}`)}<label>الإحالة</label><select data-to="${i}">${opts(r.to)}</select><div class="row">${r.img?.length?`<button class="s" data-img="${i}">الصورة</button><button class="s" data-ans="${i}">إعداد إجابة</button>`:''}<button class="s" data-done="${i}">منجز</button><button class="s" data-del="${i}">حذف</button></div><div id="v${i}"></div></div>`).join('')||'<p>لا توجد قيود في هذه الخانة.</p>';
 $('arch').innerHTML=A.map((a,i)=>[a,i]).filter(([a])=>a.t.includes($('q2').value)).map(([a,i])=>`<div class="it">${x(a.d+'\n'+a.t.slice(0,150))}<div class="row"><button class="s" data-open="${i}">فتح</button><button class="s" data-rm="${i}">حذف</button></div></div>`).join('')||'<p>الأرشيف فارغ.</p>'}
-document.onclick=e=>{const d=e.target.dataset;if(d.done){R[d.done].st='منجز'}else if(d.del&&confirm('حذف القيد؟'))R.splice(d.del,1);else if(d.rm&&confirm('حذف الكتاب؟'))A.splice(d.rm,1);else if(d.open){$('out').value=A[d.open].t;document.querySelector('[data-t=a]').click();return}else return;save();draw()};
-$('add').onclick=()=>{if(!$('sub').value)return alert('اكتب الموضوع');R.unshift({k:$('kind').value,n:$('no').value,d:$('dt').value,w:$('who').value,s:$('sub').value,st:$('st').value});save();draw();$('no').value=$('who').value=$('sub').value=''};
+document.onchange=e=>{const i=e.target.dataset?.to;if(i!==undefined){R[i].to=e.target.value;save()}};
+document.onclick=async e=>{const d=e.target.dataset;if(d.done)R[d.done].st='منجز';else if(d.del){if(!confirm('حذف القيد؟'))return;const[r]=R.splice(d.del,1);for(const id of r.img||[])await db(o=>o.delete(id),'readwrite')}else if(d.rm){if(!confirm('حذف الكتاب؟'))return;A.splice(d.rm,1)}else if(d.open){$('out').value=A[d.open].t;document.querySelector('[data-t=a]').click();return}
+else if(d.img||d.ans){const r=R[d.img||d.ans],all=[];for(const id of r.img)all.push(await db(o=>o.get(id)));if(d.img){$('v'+d.img).innerHTML=all.map(p=>`<img src="data:image/jpeg;base64,${x(p)}">`).join('');return}
+if(/سري/.test(r.imp)){alert('الكتاب السري لا يُرسل إلى خدمة الذكاء الاصطناعي');return}imgs=all;$('cnt').textContent='عدد الصفحات: '+imgs.length;document.querySelector('[data-t=a]').click();return}else return;save();draw()};
+async function summary(){let l=R.filter(r=>r.k==kind&&!r.ex).slice(-5).reverse();const again=!l.length;if(again)l=R.filter(r=>r.k==kind).slice(0,5).reverse();if(!l.length)return alert('لا توجد قيود في هذه الخانة');if(again&&!confirm('كل القيود صُدّرت سابقاً. هل تعيد تصدير آخر خمسة؟'))return;if(!window.html2pdf)return alert('PDF غير متاح');
+try{let rows='';for(const[i,r]of l.entries()){const p=r.img?.length&&!/سري/.test(r.imp)?await db(o=>o.get(r.img[0])):null;
+rows+=`<div style="display:flex;gap:12px;height:186px;overflow:hidden;border-bottom:2px solid #000;padding:6px 0"><div style="width:130px;text-align:center">${p?`<img src="data:image/jpeg;base64,${x(p)}" style="max-width:130px;max-height:170px">`:/سري/.test(r.imp)?'(كتاب سري)':'(بلا صورة)'}</div><div style="flex:1;font-size:14px;line-height:1.7"><b>${i+1}- العدد: ${x(r.n)}</b> ، التاريخ: ${x(r.d)}<br>الجهة: ${x(r.w)}<br>الموضوع: ${x(r.s)}<br>الأهمية: ${x(r.imp||'اعتيادي')} ، الحالة: ${x(r.st)}<br><b>أحيل إلى: ${x(r.to||'—')}</b><br>توقيع المستلم: ..................</div></div>`}
+const d=document.createElement('div');d.dir='rtl';d.style.cssText='color:#000;background:#fff';d.innerHTML=`<div style="text-align:center;height:70px"><b>${x(S.org||'')} ${x(S.dep||'')}</b><br>ملخص ${x(kind)} بتاريخ ${new Date().toLocaleDateString('ar-IQ')}</div>`+rows;
+await give(await html2pdf().set({margin:10,html2canvas:{scale:2},jsPDF:{format:'a4'}}).from(d).outputPdf('blob'),'mulakhas-'+Date.now()+'.pdf');l.forEach(r=>r.ex=1);save()}catch(e){alert('تعذر التصدير: '+e.message)}}
+$('sum').onclick=summary;
+$('add').onclick=async()=>{if(!$('sub').value)return alert('اكتب الموضوع');const b=$('add');b.disabled=true;try{const img=[];for(const p of pics){const id=Date.now()+'-'+img.length;await db(o=>o.put(p,id),'readwrite');img.push(id)}R.unshift({k:kind,n:$('no').value,d:$('dt').value,w:$('who').value,s:$('sub').value,st:$('st').value,imp:$('imp').value,to:$('to').value,img});save();draw();pics=[];prev();$('no').value=$('who').value=$('sub').value='';if(R.filter(r=>r.k==kind&&!r.ex).length%5==0&&R.some(r=>r.k==kind&&!r.ex)&&confirm('اكتملت خمسة قيود. هل تصدر ملخصها PDF؟'))await summary()}catch(e){alert('تعذر حفظ الصورة: '+e?.message)}b.disabled=false};
 $('q').oninput=$('q2').oninput=draw;
-$('csv').onclick=()=>give(new Blob(['\ufeff'+[['النوع','العدد','التاريخ','الجهة','الموضوع','الحالة'],...R.map(Object.values)].map(r=>r.map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')]),'sijil.csv');
-$('bk').onclick=()=>give(new Blob([JSON.stringify({R,A,notes:S.notes})]),'idarati-backup.json');
-$('rs').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.R)||!Array.isArray(j.A))throw 0;if(confirm('استبدال البيانات الحالية؟')){R=j.R;A=j.A;S.notes=j.notes||{};save();draw();dirDraw()}}catch{alert('ملف غير صالح')}};
+$('csv').onclick=()=>give(new Blob(['\ufeff'+[['النوع','العدد','التاريخ','الجهة','الموضوع','الحالة','الأهمية','الإحالة'],...R.map(r=>[r.k,r.n,r.d,r.w,r.s,r.st,r.imp||'',r.to||''])].map(r=>r.map(v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\n')]),'sijil.csv');
+$('bk').onclick=async()=>{const P={};for(const r of R)for(const id of r.img||[])P[id]=await db(o=>o.get(id));give(new Blob([JSON.stringify({R,A,notes:S.notes,P})]),'idarati-backup.json')};
+$('rs').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.R)||!Array.isArray(j.A))throw 0;if(!confirm('استبدال البيانات الحالية؟'))return;for(const[id,p]of Object.entries(j.P||{}))await db(o=>o.put(p,id),'readwrite');R=j.R;A=j.A;S.notes=j.notes||{};save();draw();dirDraw()}catch{alert('ملف غير صالح')}};
 const norm=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 function table(q){return DIR.map(([t,n])=>{const f=n.filter(v=>norm(v+' '+t+' '+(S.notes?.[v]||'')).includes(norm(q)));return f.length?`<h3 style="color:#0f4c5c;border-bottom:3px solid #c9a227">${x(t)}</h3>`+f.map((v,i)=>`<div class="it" data-n="${x(v)}" style="break-inside:avoid">${i+1}- ${x(v)}${S.notes?.[v]?'\n'+x(S.notes[v]):''}</div>`).join(''):''}).join('')||'<p>لا توجد دائرة بهذا الاسم. جرّب كلمة أقصر.</p>'}
 const dirDraw=()=>$('dir').innerHTML=table($('q3').value);
 $('q3').oninput=dirDraw;
 $('dir').onclick=e=>{const n=e.target.dataset.n;if(!n)return;const v=prompt('المسؤول أو الملاحظات: '+n,S.notes?.[n]||'');if(v!==null){(S.notes??={})[n]=v;save();dirDraw()}};
-$('dpdf').onclick=async()=>{const d=document.createElement('div');d.dir='rtl';d.style.cssText='color:#000;background:#fff';d.innerHTML='<h2 style="text-align:center">دليل الدوائر الأمنية والمدنية في قضاء السماوة</h2>'+table('');give(await html2pdf().set({margin:12,html2canvas:{scale:2},jsPDF:{format:'a4'},pagebreak:{mode:['css','legacy']}}).from(d).outputPdf('blob'),'dalil.pdf')};
+$('dpdf').onclick=async()=>{const d=document.createElement('div');d.dir='rtl';d.className='paper';d.style.cssText='color:#000;background:#fff';d.innerHTML='<h2 style="text-align:center">دليل الدوائر الأمنية والمدنية في قضاء السماوة</h2>'+table('');give(await html2pdf().set({margin:12,html2canvas:{scale:2},jsPDF:{format:'a4'},pagebreak:{mode:['css','legacy']}}).from(d).outputPdf('blob'),'dalil.pdf')};
 const net=()=>$('net').textContent=navigator.onLine?'🟢 متصل':'🔴 بدون إنترنت';
 addEventListener('online',net);addEventListener('offline',net);net();
 $('wg').onclick=()=>{const q=$('wq').value.trim();if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank')};
 $('wai').onclick=async()=>{const q=$('wq').value.trim(),k=S.keys.gemini;if(!q)return alert('اكتب سؤالك');if(!navigator.onLine)return alert('لا يوجد اتصال بالإنترنت');if(!k)return alert('البحث يحتاج مفتاح Gemini في الإعدادات');const b=$('wai');b.disabled=true;$('wr').hidden=false;$('wr').textContent='جارٍ البحث…';$('ws').textContent='';
 try{const c=(await post('https://generativelanguage.googleapis.com/v1beta/models/'+S.models.gemini+':generateContent',{'x-goog-api-key':k},{contents:[{parts:[{text:'أجب بالعربية باختصار ودقة، واعتمد المصادر الرسمية ما أمكن، وصرّح إن لم تجد: '+q}]}],tools:[{google_search:{}}]})).candidates[0];$('wr').textContent=c.content.parts.map(p=>p.text||'').join('').replace(/[*#]/g,'');
 const src=(c.groundingMetadata?.groundingChunks||[]).filter(g=>/^https:/.test(g.web?.uri));$('ws').innerHTML=src.map(g=>`<div class="it"><a href="${x(g.web.uri)}" target="_blank">${x(g.web.title||g.web.uri)}</a></div>`).join('')||'<p>لم تُرفق مصادر، فتحقق من الجواب قبل اعتماده.</p>'}catch(e){$('wr').textContent='تعذر البحث: '+e.message}b.disabled=false};
+const rawPost=post;post=async(...a)=>{$('busy').hidden=false;try{return await rawPost(...a)}finally{$('busy').hidden=true}};
+addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;navigator.vibrate?.(15);const r=b.getBoundingClientRect(),i=document.createElement('span');i.className='rip';i.style.left=e.clientX-r.left+'px';i.style.top=e.clientY-r.top+'px';b.append(i);setTimeout(()=>i.remove(),600)});
 fill();draw();dirDraw();
 </script></body></html>
