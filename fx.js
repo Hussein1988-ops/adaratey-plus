@@ -39,7 +39,7 @@ addEventListener('change',e=>{if(e.target.tagName!='SELECT')return;snd('opt');co
 
 let W;
 function show(){if(!W)return;const k=W.weather_code,rainy=(k>=51&&k<=67)||(k>=80&&k<=99);
-$('wi').textContent=k>=95?'⛈️':rainy?'🌧️':k>=45&&k<=48?'🌫️':k>=2?'☁️':W.is_day?'☀️':'🌙';$('tp').textContent=Math.round(W.temperature_2m)+'°';$('wd').textContent=`💨 ${Math.round(W.wind_speed_10m)} كم/س · السماوة · ${W.time.replace('T',' ')}`}
+$('wi').textContent=k>=95?'⛈️':rainy?'🌧️':k>=45&&k<=48?'🌫️':k>=2?'☁️':W.is_day?'☀️':'🌙';$('tp').textContent=Math.round(W.temperature_2m)+'°';$('wd').textContent=`💨 ${Math.round(W.wind_speed_10m)} كم/س · السماوة · آخر تحديث ${W.time.slice(11)}`}
 async function weather(){try{W=(await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.31&longitude=45.29&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=Asia%2FBaghdad')).json()).current;if(!W)throw 0;S.wx=W;save()}catch{W=S.wx;if(!W){$('wd').textContent='الطقس يحتاج إنترنت';return}}show()}
 const fresh=()=>W&&Date.now()-new Date(W.time+'+03:00')<36e5*2;
 const wet=()=>fresh()&&((W.weather_code>=51&&W.weather_code<=67)||(W.weather_code>=80&&W.weather_code<=99));

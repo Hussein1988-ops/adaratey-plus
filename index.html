@@ -199,4 +199,5 @@ $('off').onclick=()=>{if(!window.LUGHA)return alert('ملف اللغة lugha.js 
 for(const p of LUGHA.fix.split('|')){const[a,b]=p.split(':');if(a&&b&&a!==b)t=t.replace(new RegExp('(?<![\\u0621-\\u0652])(و?)'+a+'(?![\\u0621-\\u0652])','g'),(m,w)=>{n++;return w+b})}
 if(n){keep();$('out').value=t}alert(n?'صُححت '+n+' كلمة. تستطيع التراجع.':'لم أجد خطأ من قائمة الملف')};
 fill();draw();dirDraw();
-</script></body></html>
+</script><script src="fx.js"></script>
+</body></html>
