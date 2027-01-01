@@ -16,7 +16,7 @@ jobs:
           npm install
           test -f icon.png && test -f icon-fg.png && test -f icon-bg.png
           mkdir -p www
-          cp index.html lugha.js www/
+          cp index.html lugha.js fx.js www/
           cp node_modules/html2pdf.js/dist/html2pdf.bundle.min.js www/pdf.js
           npx cap add android
           R=android/app/src/main/res
