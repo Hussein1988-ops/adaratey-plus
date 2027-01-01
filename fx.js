@@ -1,0 +1,54 @@
+// تأثيرات إداراتي بلس: نار وبرق، أصوات، ساعة وطقس
+(()=>{
+const css=document.createElement('style');css.textContent=`
+#fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+section.on{animation:book .55s ease;transform-origin:right center}
+@keyframes book{from{opacity:0;transform:perspective(900px) rotateY(-55deg) scale(.92)}}
+select.tw{animation:tw .45s}@keyframes tw{50%{transform:scaleY(.15)}}
+#home{display:flex;gap:10px;align-items:center;background:#ffffff12;border:1px solid #ffffff2b;border-radius:22px;padding:12px}
+#clk{width:108px;flex:none}#wx{flex:1;text-align:center;line-height:1.7}#wi{font-size:44px;display:inline-block;animation:bob 2.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(6deg)}}`;document.head.append(css);
+
+const h=document.createElement('div');h.id='home';
+h.innerHTML=`<svg id="clk" viewBox="-50 -50 100 100"><circle r="47" fill="#0b1030" stroke="#ffd166" stroke-width="3"/>${[...Array(12)].map((_,i)=>`<line y1="-42" y2="-${i%3?38:34}" stroke="#fff" stroke-width="${i%3?1:2.5}" transform="rotate(${i*30})"/>`).join('')}<line id="hh" y2="-22" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line id="mm" y2="-32" stroke="#67e8f9" stroke-width="3" stroke-linecap="round"/><line id="ss" y1="8" y2="-36" stroke="#ff5c8a" stroke-width="1.5"/><circle r="3" fill="#ffd166"/></svg><div id="wx"><b id="dg"></b><br><span id="wi">⛅</span> <b id="tp">--°</b><div id="wd">جارٍ جلب الطقس…</div></div>`;
+$('a').prepend(h);
+const tick=()=>{const d=new Date,s=d.getSeconds(),m=d.getMinutes();$('ss').setAttribute('transform',`rotate(${s*6})`);$('mm').setAttribute('transform',`rotate(${m*6+s/10})`);$('hh').setAttribute('transform',`rotate(${d.getHours()%12*30+m/2})`);$('dg').textContent=d.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,1000);
+
+const cv=document.createElement('canvas');cv.id='fxc';document.body.append(cv);const c=cv.getContext('2d');let P=[],run=false,n=0;
+function loop(){if(cv.width!=innerWidth||cv.height!=innerHeight){cv.width=innerWidth;cv.height=innerHeight}c.clearRect(0,0,cv.width,cv.height);
+P=P.filter(p=>--p.l>0);for(const p of P){p.x+=p.vx;p.y+=p.vy;c.globalAlpha=Math.min(1,p.l/20);c.beginPath();
+if(p.t=='f'){p.vy-=.12;c.fillStyle=`hsl(${p.l},100%,55%)`;c.arc(p.x,p.y,p.r*p.l/40,0,7);c.fill()}
+else if(p.t=='b'){c.strokeStyle='#e0f2ff';c.lineWidth=4;c.shadowColor='#60a5fa';c.shadowBlur=20;p.pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.stroke();c.shadowBlur=0}
+else{c.strokeStyle=p.t=='r'?'#93c5fd':'#e2e8f0';c.lineWidth=p.t=='r'?2:1.5;c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*p.r,p.y-p.vy*p.r);c.stroke()}}
+c.globalAlpha=1;if(P.length)requestAnimationFrame(loop);else run=false}
+const go=()=>{if(!run){run=true;loop()}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function fire(x,y,k){for(let i=0;i<14*k;i++)P.push({t:'f',x,y,vx:rnd(-1.5,1.5)*k,vy:rnd(-3,1),r:rnd(4,9),l:rnd(20,45)});go()}
+function bolt(x,y){const pts=[];for(let i=0;i<=10;i++)pts.push([i==10?x:x+rnd(-35,35),y*i/10]);P.push({t:'b',x:0,y:0,vx:0,vy:0,pts,l:18});fire(x,y,2)}
+function rain(){for(let i=0;i<90;i++)P.push({t:'r',x:rnd(0,innerWidth),y:rnd(-innerHeight,0),vx:-1,vy:rnd(11,16),r:1.6,l:120});go()}
+function wind(){for(let i=0;i<30;i++)P.push({t:'w',x:rnd(-innerWidth,0),y:rnd(0,innerHeight),vx:rnd(9,15),vy:rnd(-.5,.5),r:rnd(4,9),l:110});go()}
+
+let ac;
+function snd(type){if(S.mute)return;try{ac??=new AudioContext;ac.resume();const t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+const dur={click:.06,opt:.16,flip:.28,bolt:.5}[type];g.gain.setValueAtTime(type=='flip'?.35:.15,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+if(type=='click'||type=='opt'){const o=ac.createOscillator();o.frequency.setValueAtTime(type=='click'?900:520,t);if(type=='opt')o.frequency.setValueAtTime(780,t+.07);o.connect(g);o.start(t);o.stop(t+dur)}
+else{const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);d.forEach((_,i)=>d[i]=Math.random()*2-1);const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type=type=='flip'?'bandpass':'lowpass';f.frequency.setValueAtTime(type=='flip'?800:900,t);f.frequency.exponentialRampToValueAtTime(type=='flip'?4000:80,t+dur);s.connect(f);f.connect(g);s.start(t)}}catch{}}
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!e.isTrusted)return;snd(b.closest('nav,#kinds')?'flip':'click');if(S.calm)return;n=n%4+1;
+const x=e.clientX,y=e.clientY;if(n<4){fire(x,y,n)}else{bolt(x,y);snd('bolt');navigator.vibrate?.([30,40,60])}},true);
+addEventListener('change',e=>{if(e.target.tagName!='SELECT')return;snd('opt');const s=e.target;s.classList.add('tw');setTimeout(()=>s.classList.remove('tw'),450)},true);
+
+let W;
+function show(){if(!W)return;const k=W.weather_code,rainy=(k>=51&&k<=67)||(k>=80&&k<=99);
+$('wi').textContent=k>=95?'⛈️':rainy?'🌧️':k>=45&&k<=48?'🌫️':k>=2?'☁️':W.is_day?'☀️':'🌙';$('tp').textContent=Math.round(W.temperature_2m)+'°';$('wd').textContent=`💨 ${Math.round(W.wind_speed_10m)} كم/س · السماوة · ${W.time.replace('T',' ')}`}
+async function weather(){try{W=(await(await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.31&longitude=45.29&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=Asia%2FBaghdad')).json()).current;if(!W)throw 0;S.wx=W;save()}catch{W=S.wx;if(!W){$('wd').textContent='الطقس يحتاج إنترنت';return}}show()}
+const fresh=()=>W&&Date.now()-new Date(W.time+'+03:00')<36e5*2;
+const wet=()=>fresh()&&((W.weather_code>=51&&W.weather_code<=67)||(W.weather_code>=80&&W.weather_code<=99));
+weather().then(()=>{if(!S.calm){if(wet())rain();if(fresh()&&W.wind_speed_10m>=30)wind()}});
+setInterval(weather,9e5);addEventListener('online',weather);
+setInterval(()=>!S.calm&&!document.hidden&&wet()&&rain(),20000);
+setInterval(()=>!S.calm&&!document.hidden&&fresh()&&W.wind_speed_10m>=30&&wind(),60000);
+
+const o=document.createElement('div');o.innerHTML=`<label><input type="checkbox" id="mute" style="width:auto"> كتم الأصوات</label><label><input type="checkbox" id="calm" style="width:auto"> إيقاف النار والبرق والمطر والرياح</label><div class="row"><button class="s" id="tr">تجربة المطر</button><button class="s" id="tw2">تجربة الرياح</button></div>`;
+$('d').prepend(o);for(const k of['mute','calm']){$(k).checked=!!S[k];$(k).onchange=()=>{S[k]=$(k).checked;save()}}
+$('tr').onclick=rain;$('tw2').onclick=wind;
+})();
