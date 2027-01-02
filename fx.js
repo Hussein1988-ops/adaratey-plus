@@ -52,3 +52,31 @@ const o=document.createElement('div');o.innerHTML=`<label><input type="checkbox"
 $('d').prepend(o);for(const k of['mute','calm']){$(k).checked=!!S[k];$(k).onchange=()=>{S[k]=$(k).checked;save()}}
 $('tr').onclick=rain;$('tw2').onclick=wind;
 })();
+
+// القائمة الدائرية على الجانب الأيسر
+(()=>{
+const css=document.createElement('style');css.textContent=`
+body{padding-bottom:30px}
+body nav{position:fixed;left:10px;right:auto;top:62%;bottom:auto;width:60px;height:60px;margin-top:-30px;transition:left .3s,top .3s;display:block;background:none;border:0;padding:0;box-shadow:none;z-index:16}
+body nav button[data-t]{position:absolute;left:0;top:0;width:64px;height:64px;padding:0;border-radius:50%;justify-content:center;background:#1c2350;border:1px solid #ffffff44;color:#fff;font-size:10px;opacity:0;visibility:hidden;transform:scale(.2) rotate(-180deg);transition:transform .4s cubic-bezier(.3,1.5,.5,1),opacity .25s,visibility .4s}
+body nav.open button[data-t]{opacity:1;visibility:visible;transform:translate(var(--x),var(--y))}
+body nav button.on[data-t]{background:var(--g);border:2px solid #ffd166}
+body nav button[data-t]::before{font-size:22px}body nav button.on[data-t]::before{transform:none}
+body nav #fab{touch-action:none;position:absolute;left:0;top:0;width:60px;height:60px;padding:0;margin:0;border-radius:50%;font-size:28px;display:flex;align-items:center;justify-content:center;border:2px solid #ffd166;background:var(--g);background-size:300% 100%;animation:flow 5s linear infinite;box-shadow:0 0 18px #7c3aed;opacity:.9}
+#fab span{transition:transform .4s}nav.open #fab{opacity:1}nav.open #fab span{transform:rotate(135deg)}
+#shade{position:fixed;inset:0;background:#000a;z-index:15}#shade[hidden]{display:none}`;document.head.append(css);
+const nav=document.querySelector('nav'),items=[...nav.querySelectorAll('[data-t]')];
+const arc=dir=>items.forEach((b,i)=>{const a=(-90+i*180/(items.length-1))*Math.PI/180;b.style.setProperty('--x',Math.round(dir*135*Math.cos(a))+'px');b.style.setProperty('--y',Math.round(135*Math.sin(a))+'px')});
+const fab=document.createElement('button');fab.id='fab';fab.setAttribute('aria-label','القائمة');fab.innerHTML='<span>✚</span>';
+const shade=document.createElement('div');shade.id='shade';shade.hidden=true;nav.append(fab);document.body.append(shade);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let pos=S.fab||{right:false,y:.62},drag=null,moved=false;
+const place=open=>{const x=pos.right?innerWidth-70:10,y=open?clamp(pos.y*innerHeight,175,innerHeight-175):clamp(pos.y*innerHeight,40,innerHeight-40);nav.style.left=x+'px';nav.style.top=y+'px';arc(pos.right?-1:1)};
+const set=o=>{nav.classList.toggle('open',o);place(o);shade.hidden=!o;fab.setAttribute('aria-expanded',o)};
+fab.onclick=()=>{if(moved){moved=false;return}set(!nav.classList.contains('open'))};shade.onclick=()=>set(false);
+fab.onpointerdown=e=>{moved=false;drag={x:e.clientX,y:e.clientY};fab.setPointerCapture(e.pointerId)};
+fab.onpointermove=e=>{if(!drag)return;if(!moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;if(!moved){moved=true;set(false);nav.style.transition='none'}nav.style.left=clamp(e.clientX-30,0,innerWidth-60)+'px';nav.style.top=clamp(e.clientY,40,innerHeight-40)+'px'};
+fab.onpointerup=fab.onpointercancel=e=>{if(!drag)return;drag=null;if(!moved)return;nav.style.transition='';pos={right:e.clientX>innerWidth/2,y:clamp(e.clientY,40,innerHeight-40)/innerHeight};S.fab=pos;save();place(false);if(e.type=='pointercancel')moved=false};
+addEventListener('resize',()=>place(nav.classList.contains('open')));place(false);
+items.forEach(b=>b.addEventListener('click',()=>{set(false);scrollTo(0,0)}));
+})();
